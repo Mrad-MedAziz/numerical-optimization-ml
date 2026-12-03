@@ -2,6 +2,16 @@
 
 Independent implementations of ordinary least squares and binary logistic regression in NumPy, following the mathematical formulations studied in Stanford CS229. The project examines gradients, curvature, convergence experiments, and numerical limitations without using machine learning frameworks. The separable-data experiments use Gurobi to compute the hard-margin SVM reference.
 
+## How do gradient ascent and Newton's method converge on overlapping data?
+
+I implemented both methods in NumPy for binary logistic regression and tested them on synthetic overlapping Gaussian clusters. On a dataset of 300 points generated with seed 42, Newton's method reached a gradient norm below $10^{-8}$ after 7 updates. After 250 updates, gradient ascent with a learning rate of 0.5 had an objective gap of approximately $1.3 \times 10^{-5}$ relative to a separately computed reference optimum.
+
+Across 20 datasets, Newton first reached the **same objective-gap target of $10^{-3}$** in **4–5 updates**, while gradient ascent at learning rate 0.5 reached it in **57–182 updates**. Newton took **7–8 updates** across those datasets to meet its gradient-norm stopping criterion of $10^{-8}$. [See the per-dataset results](results/matched_accuracy.csv).
+
+![Objective gap versus update count for gradient ascent and Newton's method](figures/convergence.png)
+
+The figure shows the first 35 updates on seed 42. The gradient-ascent run continues beyond the plotted range.
+
 ## Main investigation
 
 **Does a small logistic gradient establish convergence when no finite minimizer exists?**
@@ -206,8 +216,6 @@ The benchmark compares first-order gradient ascent with second-order Newton-Raph
 * **Second-order method:** Newton-Raphson / IRLS with Tikhonov damping $\epsilon_{\text{reg}} = 10^{-8}$. It stops when $\lVert \nabla_\theta \ell(\theta) \rVert < 10^{-8}$, which takes 7 updates in this run.
 * **Reference optimum:** $\ell^{\star} \approx -0.190684$ is computed from a separate Newton run with tolerance $10^{-12}$ and at most 60 iterations, not from the benchmark's own final iterate.
 * **Optimality gap:** $\left|\ell(\theta^{(t)}) - \ell^{\star}\right|$. For display, gaps are clipped to $10^{-16}$. This plotting floor is not a certified error bound. The reference is a numerical approximation using the same solver, not an independent mathematical certificate.
-
-![Convergence rate comparison](./figures/convergence.png)
 
 The horizontal axis is truncated at $t = 35$ to show the early updates in detail. Gradient ascent continues to $t = 250$.
 
